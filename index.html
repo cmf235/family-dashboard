@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, initial-scale=1">
+<title>Family Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* ── Reset & Base ─────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0f0f1a;
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ───────────────────────────────────── */
+.dashboard {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── Cards ────────────────────────────────────── */
+.card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 20px;
+  padding: 24px;
+  transition: background 0.2s;
+}
+.card:hover { background: rgba(255,255,255,0.07); }
+.card-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 16px;
+}
+
+/* ── Clock Section ────────────────────────────── */
+.clock-section {
+  text-align: center;
+  padding: 36px 24px 28px;
+  background: transparent;
+  border: none;
+}
+.clock-section:hover { background: transparent; }
+.clock-time {
+  font-size: 7.5rem;
+  font-weight: 600;
+  letter-spacing: -4px;
+  line-height: 1;
+  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.clock-date {
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  margin-top: 8px;
+}
+
+/* ── Weather ──────────────────────────────────── */
+.weather-current {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.weather-icon {
+  width: 72px;
+  height: 72px;
+  filter: brightness(1.2);
+}
+.weather-temp {
+  font-size: 3.2rem;
+  font-weight: 300;
+  line-height: 1;
+}
+.weather-desc {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.6);
+  text-transform: capitalize;
+  margin-top: 2px;
+}
+.weather-details {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.weather-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.weather-detail-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+.weather-detail-value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+}
+.weather-location {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.35);
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+/* ── Forecast ─────────────────────────────────── */
+.forecast-row {
+  display: flex;
+  gap: 8px;
+}
+.forecast-day {
+  flex: 1;
+  text-align: center;
+  padding: 14px 6px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+.forecast-day:hover { background: rgba(255,255,255,0.06); }
+.forecast-day-name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase;
+}
+.forecast-day-icon { width: 36px; height: 36px; margin: 8px 0 4px; filter: brightness(1.1); }
+.forecast-day-hi { font-size: 1rem; font-weight: 600; }
+.forecast-day-lo { font-size: 0.8rem; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+/* ── Two-column row ───────────────────────────── */
+.row-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ── To-Do ────────────────────────────────────── */
+.todo-input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.todo-input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.todo-input:focus { border-color: rgba(108,155,242,0.5); }
+.todo-input::placeholder { color: rgba(255,255,255,0.25); }
+.todo-add-btn {
+  background: rgba(108,155,242,0.15);
+  border: 1px solid rgba(108,155,242,0.25);
+  border-radius: 12px;
+  padding: 10px 16px;
+  color: #6C9BF2;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.todo-add-btn:hover { background: rgba(108,155,242,0.25); }
+.todo-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.todo-item:hover { background: rgba(255,255,255,0.06); }
+.todo-checkbox {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.todo-item.done .todo-checkbox {
+  background: #6C9BF2;
+  border-color: #6C9BF2;
+}
+.todo-item.done .todo-checkbox::after {
+  content: '';
+  width: 6px; height: 10px;
+  border: solid #fff; border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.todo-text { font-size: 0.9rem; color: rgba(255,255,255,0.85); }
+.todo-item.done .todo-text { text-decoration: line-through; color: rgba(255,255,255,0.3); }
+.todo-delete {
+  margin-left: auto;
+  background: none; border: none;
+  color: rgba(255,255,255,0.15);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.todo-delete:hover { color: #E94560; background: rgba(233,69,96,0.1); }
+
+/* ── Media Player ─────────────────────────────── */
+.media-player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.media-art {
+  width: 64px; height: 64px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.08);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.media-art svg { width: 28px; height: 28px; opacity: 0.4; }
+.media-info { flex: 1; }
+.media-title { font-size: 0.95rem; font-weight: 500; }
+.media-artist { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+.media-status {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.25);
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+}
+
+/* ── Calendar ─────────────────────────────────── */
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cal-month-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.cal-nav {
+  display: flex;
+  gap: 6px;
+}
+.cal-nav button {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 6px 14px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cal-nav button:hover { background: rgba(255,255,255,0.1); }
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cal-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+}
+.cal-legend-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-day-header {
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  padding: 8px 0;
+}
+.cal-day {
+  min-height: 90px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden;
+}
+.cal-day:hover { background: rgba(255,255,255,0.05); }
+.cal-day.today {
+  border-color: rgba(108,155,242,0.4);
+  background: rgba(108,155,242,0.08);
+}
+.cal-day.other-month { opacity: 0.25; }
+.cal-day-num {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 4px;
+}
+.cal-day.today .cal-day-num { color: #6C9BF2; }
+.cal-event {
+  font-size: 0.6rem;
+  font-weight: 500;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+
+/* ── Upcoming Events ──────────────────────────── */
+.upcoming-list { display: flex; flex-direction: column; gap: 8px; }
+.upcoming-event {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  border-left: 3px solid;
+}
+.upcoming-time {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.45);
+  white-space: nowrap;
+  min-width: 55px;
+  padding-top: 1px;
+}
+.upcoming-details { flex: 1; min-width: 0; }
+.upcoming-title {
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.upcoming-cal {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.35);
+  margin-top: 2px;
+}
+.upcoming-empty {
+  text-align: center;
+  padding: 24px;
+  color: rgba(255,255,255,0.2);
+  font-size: 0.85rem;
+}
+
+/* ── Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+/* ── Loading / Error ──────────────────────────── */
+.loading {
+  text-align: center;
+  padding: 20px;
+  color: rgba(255,255,255,0.2);
+  font-size: 0.8rem;
+}
+.error-msg {
+  background: rgba(233,69,96,0.1);
+  border: 1px solid rgba(233,69,96,0.2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  color: #E94560;
+}
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- Clock -->
+  <div class="card clock-section" id="clock-section">
+    <div class="clock-time" id="clock-time">--:--</div>
+    <div class="clock-date" id="clock-date">---</div>
+  </div>
+
+  <!-- Weather Current -->
+  <div class="card" id="weather-section">
+    <div class="weather-current">
+      <img class="weather-icon" id="weather-icon" src="" alt="">
+      <div>
+        <div class="weather-temp" id="weather-temp">--&deg;</div>
+        <div class="weather-desc" id="weather-desc">Loading...</div>
+      </div>
+      <div class="weather-location" id="weather-location"></div>
+    </div>
+    <div class="weather-details" id="weather-details"></div>
+  </div>
+
+  <!-- Forecast -->
+  <div class="card">
+    <div class="card-label">7-Day Forecast</div>
+    <div class="forecast-row" id="forecast-row">
+      <div class="loading">Loading forecast...</div>
+    </div>
+  </div>
+
+  <!-- To-Do + Media Player -->
+  <div class="row-2col">
+    <div class="card">
+      <div class="card-label">To-Do List</div>
+      <div class="todo-input-row">
+        <input type="text" class="todo-input" id="todo-input" placeholder="Add a task...">
+        <button class="todo-add-btn" id="todo-add-btn">Add</button>
+      </div>
+      <ul class="todo-list" id="todo-list"></ul>
+    </div>
+    <div class="card">
+      <div class="card-label">Media</div>
+      <div class="media-player">
+        <div class="media-art">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <div class="media-info">
+          <div class="media-title">Home Theater</div>
+          <div class="media-artist">No media playing</div>
+        </div>
+        <div class="media-status">Idle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Events -->
+  <div class="card">
+    <div class="card-label">Upcoming Events</div>
+    <div class="upcoming-list" id="upcoming-list">
+      <div class="loading">Loading events...</div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="card" id="calendar-section">
+    <div class="cal-header">
+      <div class="cal-month-title" id="cal-month-title">---</div>
+      <div class="cal-nav">
+        <button id="cal-prev">&larr;</button>
+        <button id="cal-today">Today</button>
+        <button id="cal-next">&rarr;</button>
+      </div>
+    </div>
+    <div class="cal-legend" id="cal-legend"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+
+</div>
+
+<script>
+// ── Globals ──────────────────────────────────────
+let currentMonth = new Date().getMonth();
+let currentYear  = new Date().getFullYear();
+let calendarEvents = [];
+let todos = JSON.parse(localStorage.getItem('dashboard-todos') || '[]');
+
+// ── Clock ────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  document.getElementById('clock-time').textContent = `${h12}:${m}`;
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('clock-date').textContent =
+    `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+}
+
+// ── Weather ──────────────────────────────────────
+async function fetchWeather() {
+  if (CONFIG.WEATHER_API_KEY === 'YOUR_OPENWEATHERMAP_API_KEY') {
+    document.getElementById('weather-desc').textContent = 'Add API key in config.js';
+    return;
+  }
+  try {
+    const { lat, lon, name } = CONFIG.LOCATION;
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=imperial&appid=${CONFIG.WEATHER_API_KEY}`;
+    const res = await fetch(url);
+    const d = await res.json();
+    document.getElementById('weather-icon').src = `https://openweathermap.org/img/wn/${d.weather[0].icon}@2x.png`;
+    document.getElementById('weather-temp').innerHTML = `${Math.round(d.main.temp)}&deg;F`;
+    document.getElementById('weather-desc').textContent = d.weather[0].description;
+    document.getElementById('weather-location').textContent = name;
+    document.getElementById('weather-details').innerHTML = `
+      <div class="weather-detail"><span class="weather-detail-label">Humidity</span><span class="weather-detail-value">${d.main.humidity}%</span></div>
+      <div class="weather-detail"><span class="weather-detail-label">Wind</span><span class="weather-detail-value">${Math.round(d.wind.speed)} mph</span></div>
+      <div class="weather-detail"><span class="weather-detail-label">Pressure</span><span class="weather-detail-value">${(d.main.pressure * 0.02953).toFixed(2)} inHg</span></div>
+      <div class="weather-detail"><span class="weather-detail-label">Feels Like</span><span class="weather-detail-value">${Math.round(d.main.feels_like)}&deg;F</span></div>
+    `;
+  } catch (e) { console.error('Weather error:', e); }
+}
+
+async function fetchForecast() {
+  if (CONFIG.WEATHER_API_KEY === 'YOUR_OPENWEATHERMAP_API_KEY') {
+    document.getElementById('forecast-row').innerHTML = '<div class="loading">Add weather API key in config.js</div>';
+    return;
+  }
+  try {
+    const { lat, lon } = CONFIG.LOCATION;
+    const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=imperial&appid=${CONFIG.WEATHER_API_KEY}`;
+    const res = await fetch(url);
+    const d = await res.json();
+    const days = {};
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    d.list.forEach(item => {
+      const date = item.dt_txt.split(' ')[0];
+      if (!days[date]) days[date] = { hi: -Infinity, lo: Infinity, icon: item.weather[0].icon, date: new Date(item.dt * 1000) };
+      days[date].hi = Math.max(days[date].hi, item.main.temp_max);
+      days[date].lo = Math.min(days[date].lo, item.main.temp_min);
+      if (item.dt_txt.includes('12:00')) days[date].icon = item.weather[0].icon;
+    });
+    const forecasts = Object.values(days).slice(0, 7);
+    document.getElementById('forecast-row').innerHTML = forecasts.map(f => `
+      <div class="forecast-day">
+        <div class="forecast-day-name">${dayNames[f.date.getDay()]}</div>
+        <img class="forecast-day-icon" src="https://openweathermap.org/img/wn/${f.icon}@2x.png" alt="">
+        <div class="forecast-day-hi">${Math.round(f.hi)}&deg;</div>
+        <div class="forecast-day-lo">${Math.round(f.lo)}&deg;</div>
+      </div>
+    `).join('');
+  } catch (e) { console.error('Forecast error:', e); }
+}
+
+// ── Google Calendar ──────────────────────────────
+async function fetchCalendarEvents() {
+  if (CONFIG.GOOGLE_API_KEY === 'YOUR_GOOGLE_CALENDAR_API_KEY') {
+    document.getElementById('upcoming-list').innerHTML = '<div class="loading">Add Google Calendar API key in config.js</div>';
+    return;
+  }
+  calendarEvents = [];
+  const timeMin = new Date(currentYear, currentMonth - 1, 1).toISOString();
+  const timeMax = new Date(currentYear, currentMonth + 2, 0).toISOString();
+
+  for (const cal of CONFIG.CALENDARS) {
+    try {
+      const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?key=${CONFIG.GOOGLE_API_KEY}&timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=250`;
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      (data.items || []).forEach(ev => {
+        const start = ev.start.dateTime || ev.start.date;
+        const end = ev.end.dateTime || ev.end.date;
+        const allDay = !ev.start.dateTime;
+        calendarEvents.push({
+          title: ev.summary || '(No title)',
+          start: new Date(start),
+          end: new Date(end),
+          allDay,
+          calName: cal.name,
+          color: cal.color,
+          location: ev.location || '',
+        });
+      });
+    } catch (e) { console.error(`Calendar error (${cal.name}):`, e); }
+  }
+  calendarEvents.sort((a, b) => a.start - b.start);
+  renderCalendar();
+  renderUpcoming();
+}
+
+// ── Render Calendar Grid ─────────────────────────
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-title').textContent = `${months[currentMonth]} ${currentYear}`;
+
+  // Legend
+  document.getElementById('cal-legend').innerHTML = CONFIG.CALENDARS.map(c =>
+    `<div class="cal-legend-item"><div class="cal-legend-dot" style="background:${c.color}"></div>${c.name}</div>`
+  ).join('');
+
+  // Grid
+  const grid = document.getElementById('cal-grid');
+  const dayHeaders = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = dayHeaders.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
+  const today = new Date();
+
+  // Previous month padding
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = daysInPrev - i;
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${d}</div></div>`;
+  }
+
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday = d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
+    const dateObj = new Date(currentYear, currentMonth, d);
+    const dayEvents = calendarEvents.filter(ev => {
+      if (ev.allDay) {
+        const evDate = new Date(ev.start);
+        return evDate.getFullYear() === currentYear && evDate.getMonth() === currentMonth && evDate.getDate() === d;
+      }
+      return ev.start.toDateString() === dateObj.toDateString();
+    });
+    const eventsHtml = dayEvents.slice(0, 3).map(ev =>
+      `<div class="cal-event" style="background:${ev.color}33;color:${ev.color}" title="${ev.title} (${ev.calName})">${ev.allDay ? '' : formatTime(ev.start) + ' '}${ev.title}</div>`
+    ).join('') + (dayEvents.length > 3 ? `<div class="cal-event" style="background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.4)">+${dayEvents.length - 3} more</div>` : '');
+
+    html += `<div class="cal-day${isToday ? ' today' : ''}"><div class="cal-day-num">${d}</div>${eventsHtml}</div>`;
+  }
+
+  // Next month padding
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - totalCells % 7) % 7;
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-day other-month"><div class="cal-day-num">${i}</div></div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function formatTime(date) {
+  const h = date.getHours() % 12 || 12;
+  const m = String(date.getMinutes()).padStart(2, '0');
+  const ampm = date.getHours() >= 12 ? 'p' : 'a';
+  return m === '00' ? `${h}${ampm}` : `${h}:${m}${ampm}`;
+}
+
+// ── Upcoming Events ──────────────────────────────
+function renderUpcoming() {
+  const now = new Date();
+  const upcoming = calendarEvents
+    .filter(ev => ev.start >= now || (ev.allDay && ev.start.toDateString() === now.toDateString()))
+    .slice(0, 8);
+
+  const container = document.getElementById('upcoming-list');
+  if (upcoming.length === 0) {
+    container.innerHTML = '<div class="upcoming-empty">No upcoming events</div>';
+    return;
+  }
+  container.innerHTML = upcoming.map(ev => {
+    const timeStr = ev.allDay ? 'All day' : formatTime(ev.start);
+    const isToday = ev.start.toDateString() === now.toDateString();
+    const isTomorrow = ev.start.toDateString() === new Date(now.getTime() + 86400000).toDateString();
+    const dayLabel = isToday ? '' : isTomorrow ? 'Tomorrow' : ev.start.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return `
+      <div class="upcoming-event" style="border-color:${ev.color}">
+        <div class="upcoming-time">${timeStr}${dayLabel ? '<br><span style="font-size:0.65rem;opacity:0.6">' + dayLabel + '</span>' : ''}</div>
+        <div class="upcoming-details">
+          <div class="upcoming-title">${ev.title}</div>
+          <div class="upcoming-cal">${ev.calName}${ev.location ? ' &middot; ' + ev.location : ''}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── To-Do List ───────────────────────────────────
+function renderTodos() {
+  const list = document.getElementById('todo-list');
+  list.innerHTML = todos.map((t, i) => `
+    <li class="todo-item${t.done ? ' done' : ''}" data-idx="${i}">
+      <div class="todo-checkbox" onclick="toggleTodo(${i})"></div>
+      <span class="todo-text">${escHtml(t.text)}</span>
+      <button class="todo-delete" onclick="deleteTodo(${i})">&times;</button>
+    </li>
+  `).join('');
+}
+function addTodo() {
+  const input = document.getElementById('todo-input');
+  const text = input.value.trim();
+  if (!text) return;
+  todos.unshift({ text, done: false });
+  saveTodos();
+  renderTodos();
+  input.value = '';
+}
+function toggleTodo(i) {
+  todos[i].done = !todos[i].done;
+  saveTodos();
+  renderTodos();
+}
+function deleteTodo(i) {
+  todos.splice(i, 1);
+  saveTodos();
+  renderTodos();
+}
+function saveTodos() {
+  localStorage.setItem('dashboard-todos', JSON.stringify(todos));
+}
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Calendar Navigation ──────────────────────────
+document.getElementById('cal-prev').onclick = () => {
+  currentMonth--;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  fetchCalendarEvents();
+};
+document.getElementById('cal-next').onclick = () => {
+  currentMonth++;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  fetchCalendarEvents();
+};
+document.getElementById('cal-today').onclick = () => {
+  const now = new Date();
+  currentMonth = now.getMonth();
+  currentYear = now.getFullYear();
+  fetchCalendarEvents();
+};
+document.getElementById('todo-add-btn').onclick = addTodo;
+document.getElementById('todo-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTodo();
+});
+
+// ── Init ─────────────────────────────────────────
+updateClock();
+setInterval(updateClock, CONFIG.CLOCK_REFRESH);
+fetchWeather();
+fetchForecast();
+setInterval(() => { fetchWeather(); fetchForecast(); }, CONFIG.WEATHER_REFRESH);
+fetchCalendarEvents();
+setInterval(fetchCalendarEvents, CONFIG.CALENDAR_REFRESH);
+renderTodos();
+renderCalendar();
+</script>
+
+</body>
+</html>
